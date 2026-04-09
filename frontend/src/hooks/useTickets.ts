@@ -25,5 +25,9 @@ export function useTickets(pollInterval = 30_000) {
     }
   }, [pollInterval])
 
-  return { tickets, loading, refresh }
+  function optimisticUpdate(updater: (prev: Ticket[]) => Ticket[]) {
+    setTickets(prev => updater(prev))
+  }
+
+  return { tickets, loading, refresh, optimisticUpdate }
 }
