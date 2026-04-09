@@ -160,11 +160,13 @@ async def test_upload_accepts_pdf(client):
 
 
 @pytest.mark.asyncio
-async def test_upload_rejects_mp4(client):
+async def test_upload_accepts_mp4(client):
+    """MP4 is now an allowed extension for video support."""
     files = {"file": ("video.mp4", b"fake-video", "video/mp4")}
     resp = await client.post("/slack/upload", files=files)
-    assert resp.status_code == 400
-    assert "permitido" in resp.json()["detail"].lower()
+    assert resp.status_code == 200
+    assert resp.json()["filename"].endswith(".mp4")
+    assert resp.json()["original_name"] == "video.mp4"
 
 
 @pytest.mark.asyncio
