@@ -1,0 +1,316 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Reset ───────────────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+/* ── Apple Design System — Base ──────────────────────────────────────────────── */
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Helvetica Neue', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, #f0f4ff 0%, #faf0ff 50%, #f4fff0 100%);
+  background-attachment: fixed;
+  color: #1d1d1f;
+  min-height: 100vh;
+}
+
+.dark body {
+  background: linear-gradient(135deg, #0f1017 0%, #13101a 50%, #0f1a10 100%);
+  background-attachment: fixed;
+  color: #f5f5f7;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ── Liquid Glass Utilities ──────────────────────────────────────────────────── */
+@layer components {
+
+  /*
+   * IMPORTANTE: backdrop-filter em qualquer ancestral de um Draggable quebra o DnD
+   * (cria novo containing block para position:fixed, distorcendo o drag transform).
+   *
+   * Regra:
+   *   .glass         → SEM backdrop-filter (seguro para elementos Draggable)
+   *   .glass-blur    → COM backdrop-filter (somente para elementos NÃO arrastáveis: header)
+   *   .glass-strong  → COM backdrop-filter (somente modais/painéis, nunca Draggable)
+   */
+
+  /* Glass para elementos DRAGGABLE (colunas, cards) — sem backdrop-filter */
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.6) inset,
+      0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .dark .glass {
+    background: rgba(52, 52, 58, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.05) inset,
+      0 4px 20px rgba(0, 0, 0, 0.40);
+  }
+
+  /* Glass card — mais opaco que coluna para contraste, sem backdrop-filter */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.8) inset,
+      0 2px 10px rgba(0, 0, 0, 0.07);
+  }
+
+  .dark .glass-card {
+    background: rgba(65, 65, 72, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.06) inset,
+      0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Glass com blur — SOMENTE para elementos não-draggable (header, botão nova coluna) */
+  .glass-blur {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.6) inset,
+      0 4px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .dark .glass-blur {
+    background: rgba(28, 28, 32, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.06) inset,
+      0 4px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Strong glass — modais/painéis (nunca Draggable) */
+  .glass-strong {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.7) inset,
+      0 20px 60px rgba(0, 0, 0, 0.16);
+  }
+
+  .dark .glass-strong {
+    background: rgba(22, 22, 26, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.05) inset,
+      0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  /* ── Apple Buttons ─────────────────────────────────────────────────────────── */
+
+  /* Primary — Apple Blue filled */
+  .apple-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #007AFF;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .apple-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .apple-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .apple-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Ghost — Apple blue tinted */
+  .apple-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 122, 255, 0.09);
+    color: #007AFF;
+    border: 1px solid rgba(0, 122, 255, 0.22);
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .apple-btn-ghost:hover:not(:disabled) {
+    background: rgba(0, 122, 255, 0.15);
+  }
+  .apple-btn-ghost:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .apple-btn-ghost:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Destructive — Apple Red */
+  .apple-btn-destructive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FF3B30;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .apple-btn-destructive:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .apple-btn-destructive:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .apple-btn-destructive:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ── Apple Inputs ──────────────────────────────────────────────────────────── */
+  .apple-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #1d1d1f;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    outline: none;
+  }
+  .apple-input::placeholder {
+    color: #aeaeb2;
+  }
+  .apple-input:focus {
+    border-color: #007AFF;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+  }
+
+  .dark .apple-input {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f5f5f7;
+  }
+  .dark .apple-input::placeholder {
+    color: #636366;
+  }
+  .dark .apple-input:focus {
+    border-color: #007AFF;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.25);
+  }
+
+  /* ── Card Hover Lift ───────────────────────────────────────────────────────── */
+  /* NOTE: NO transform/will-change here — they break position:fixed on the DnD clone */
+  .card-lift {
+    transition: box-shadow 0.18s ease;
+  }
+  .card-lift:hover {
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.6) inset,
+      0 10px 32px rgba(0, 0, 0, 0.14);
+  }
+  .dark .card-lift:hover {
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.08) inset,
+      0 10px 32px rgba(0, 0, 0, 0.55);
+  }
+
+  /* ── Drag overlay — NO transform, only shadow/opacity ─────────────────────── */
+  .card-dragging {
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.25),
+      0 1px 1px rgba(255, 255, 255, 0.5) inset !important;
+    opacity: 0.92;
+  }
+}
+
+/* ── Keyframe Animations ─────────────────────────────────────────────────────── */
+@keyframes springIn {
+  0%   { opacity: 0; transform: scale(0.92) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fadeUp {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ── Scrollbar — thin style for internal scrollable areas (ticket lists, modals) */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.22);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ── Hide scrollbar on the kanban board (use nav arrows instead) ─────────────── */
+.board-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.board-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
