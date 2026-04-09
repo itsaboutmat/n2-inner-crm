@@ -14,21 +14,23 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from backend.models import (
-    STATUS_VALUES,
     TERMINAL_STATUSES,
     TERMINAL_REACTIONS,
+    DEFAULT_COLUMNS,
     Ticket,
     StatusLog,
 )
 
 
-# ── Rule: exactly 6 statuses in the correct order ─────────────────────────
-def test_status_values_count():
-    assert len(STATUS_VALUES) == 6
+# ── Rule: exactly 6 default columns in the correct order ─────────────────────────
+def test_default_columns_count():
+    """Validates that system has exactly 6 default columns."""
+    assert len(DEFAULT_COLUMNS) == 6
 
 
-def test_status_values_order():
-    expected = [
+def test_default_columns_keys():
+    """Validates that default columns have the expected keys."""
+    expected_keys = [
         "aberto",
         "aguardando_time_tecnico",
         "aguardando_resposta_inter_departamento",
@@ -36,7 +38,8 @@ def test_status_values_order():
         "descartado",
         "finalizado",
     ]
-    assert STATUS_VALUES == expected
+    actual_keys = [col["key"] for col in DEFAULT_COLUMNS]
+    assert actual_keys == expected_keys
 
 
 # ── Rule: terminal statuses are finalizado and descartado ─────────────────
@@ -44,9 +47,11 @@ def test_terminal_statuses():
     assert TERMINAL_STATUSES == {"finalizado", "descartado"}
 
 
-def test_terminal_statuses_are_subset_of_status_values():
+def test_terminal_statuses_are_in_default_columns():
+    """Validates that terminal statuses are available in default columns."""
+    column_keys = {col["key"] for col in DEFAULT_COLUMNS}
     for s in TERMINAL_STATUSES:
-        assert s in STATUS_VALUES
+        assert s in column_keys
 
 
 # ── Rule: correct emoji reactions for terminal statuses ───────────────────

@@ -38,15 +38,21 @@ async def _create_ticket(db_session, ts_suffix="000100") -> Ticket:
     return ticket
 
 
-# ── Rule 6.2: invalid status rejected ────────────────────────────────────
+# ── Rule 6.2: columns are dynamic, any status can be moved to ────────────────────────────────────
 @pytest.mark.asyncio
-async def test_move_invalid_status_returns_400(client, db_session):
+async def test_move_to_any_status_accepted(client, db_session):
+    """With dynamic columns, tickets can be moved to any status key (no validation required)."""
     ticket = await _create_ticket(db_session, "000200")
     resp = await client.patch(
         f"/tickets/{ticket.id}/move",
-        json={"to_status": "status_invalido"},
+        json={"to_status": "custom_status", "send_slack": False},
     )
-    assert resp.status_code == 400
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is True
+
+    # Verify status updated in DB
+    await db_session.refresh(ticket)
+    assert ticket.status == "custom_status"
 
 
 # ── Rule 6.3: finalizado requires response_text ───────────────────────────
