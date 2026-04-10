@@ -236,11 +236,11 @@ body {
   }
 
   /* ── Card Hover Lift ───────────────────────────────────────────────────────── */
-  /* transition: transform é seguro em .card-lift pois só ativa quando o valor muda.
-     O DnD usa transform: translate() nos cards deslocados — a transição suaviza esse movimento.
-     NOTE: NÃO aplicar transform value aqui — só a transition — para não criar containing block. */
+  /* NOTE: NÃO colocar transition: transform aqui — a transição de transform deve ser
+     controlada via inline style condicionado a snapshot.isDragging no TicketCard,
+     para evitar que o DnD animate o card de volta à origem no início do arrasto. */
   .card-lift {
-    transition: box-shadow 0.18s ease, transform 220ms cubic-bezier(0.2, 0, 0, 1);
+    transition: box-shadow 0.18s ease;
   }
   .card-lift:hover {
     box-shadow:

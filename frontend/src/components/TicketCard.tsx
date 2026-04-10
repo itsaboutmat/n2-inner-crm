@@ -73,6 +73,14 @@ export function TicketCard({ ticket, index, warningHours, criticalHours, onClick
           style={{
             borderLeft: ageBorderStyle,
             ...(provided.draggableProps.style ?? {}),
+            // Transition de transform aplicada somente quando não está arrastando,
+            // para suavizar o deslocamento dos cards vizinhos sem atrasar o drag.
+            ...(!snapshot.isDragging && {
+              transition: [
+                'transform 220ms cubic-bezier(0.2, 0, 0, 1)',
+                provided.draggableProps.style?.transition,
+              ].filter(Boolean).join(', '),
+            }),
           }}
         >
           {/* New-activity ping */}
