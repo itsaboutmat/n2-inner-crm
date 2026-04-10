@@ -6,7 +6,7 @@ import { useTickets } from './hooks/useTickets'
 import { slackApi } from './lib/api'
 
 export default function App() {
-  const { tickets, loading, refresh } = useTickets(30_000)
+  const { tickets, loading, refresh, optimisticUpdate } = useTickets(30_000)
   const [showSettings, setShowSettings] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
   const [syncing, setSyncing] = useState(false)
@@ -101,6 +101,7 @@ export default function App() {
           ref={boardRef}
           tickets={tickets}
           onRefresh={refresh}
+          onOptimisticUpdate={optimisticUpdate}
           warningHours={warningHours}
           criticalHours={criticalHours}
         />

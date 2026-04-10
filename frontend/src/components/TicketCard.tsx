@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Draggable } from '@hello-pangea/dnd'
 import { formatDistanceToNow, parseISO, differenceInHours } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -15,6 +15,21 @@ interface Props {
 
 export function TicketCard({ ticket, index, warningHours, criticalHours, onClick, onStarChange }: Props) {
   const [starring, setStarring] = useState(false)
+  const [starAnim, setStarAnim] = useState<'promoted' | 'demoted' | null>(null)
+  const [starIconAnim, setStarIconAnim] = useState(false)
+  const prevStarred = useRef(ticket.is_starred)
+
+  useEffect(() => {
+    if (prevStarred.current !== ticket.is_starred) {
+      const anim = ticket.is_starred ? 'promoted' : 'demoted'
+      setStarAnim(anim)
+      setStarIconAnim(true)
+      const t = setTimeout(() => { setStarAnim(null); setStarIconAnim(false) }, 700)
+      prevStarred.current = ticket.is_starred
+      return () => clearTimeout(t)
+    }
+  }, [ticket.is_starred])
+
   const age = differenceInHours(new Date(), parseISO(ticket.created_at))
   const isCritical = age >= criticalHours
   const isWarning = !isCritical && age >= warningHours
@@ -52,6 +67,8 @@ export function TicketCard({ ticket, index, warningHours, criticalHours, onClick
             hasActivity ? 'ring-2 ring-[#007AFF]/50' : '',
             isCritical ? 'ring-1 ring-[#FF3B30]/30' : '',
             snapshot.isDragging ? 'card-dragging' : '',
+            starAnim === 'promoted' ? 'card-promoted' : '',
+            starAnim === 'demoted' ? 'card-demoted' : '',
           ].filter(Boolean).join(' ')}
           style={{
             borderLeft: ageBorderStyle,
@@ -131,7 +148,7 @@ export function TicketCard({ ticket, index, warningHours, criticalHours, onClick
               <button
                 onClick={handleStar}
                 disabled={starring}
-                className={`w-5 h-5 flex items-center justify-center transition-all rounded ${
+                className={`w-5 h-5 flex items-center justify-center transition-colors rounded ${
                   ticket.is_starred
                     ? 'text-[#FFCC00]'
                     : 'text-[#c7c7cc] hover:text-[#FFCC00]'
@@ -139,11 +156,11 @@ export function TicketCard({ ticket, index, warningHours, criticalHours, onClick
                 title={ticket.is_starred ? 'Remover prioridade' : 'Marcar como prioridade'}
               >
                 {ticket.is_starred ? (
-                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
+                  <svg viewBox="0 0 24 24" className={`w-4 h-4 ${starIconAnim ? 'star-bounce' : ''}`} fill="currentColor">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                   </svg>
                 ) : (
-                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg viewBox="0 0 24 24" className={`w-4 h-4 ${starIconAnim ? 'star-bounce' : ''}`} fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                   </svg>
                 )}

@@ -141,16 +141,14 @@ function ColumnEditPanel({
 export function KanbanColumn({ column, tickets, warningHours, criticalHours, onTicketClick, onColumnChange, onTicketsChange, dragProvided, isDragging }: Props) {
   const [editing, setEditing] = useState(false)
 
-  const topBorderStyle = { borderTopColor: column.color }
-
   return (
     <div
       ref={dragProvided.innerRef}
       {...dragProvided.draggableProps}
-      className={`glass rounded-2xl flex flex-col min-w-[224px] max-w-[280px] w-full border-t-4 relative flex-shrink-0 transition-all duration-200 ${
+      className={`glass rounded-2xl flex flex-col min-w-[224px] max-w-[280px] w-full relative flex-shrink-0 transition-all duration-200 ${
         isDragging ? 'shadow-2xl opacity-95' : ''
       }`}
-      style={{ ...topBorderStyle, ...dragProvided.draggableProps.style }}
+      style={{ borderTop: `4px solid ${column.color}`, ...dragProvided.draggableProps.style }}
     >
       {/* Header — drag handle */}
       <div

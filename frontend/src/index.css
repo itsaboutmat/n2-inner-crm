@@ -235,10 +235,22 @@ body {
     box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.25);
   }
 
+  /* ── Inner glass panel — sub-panels within modals (timeline, sidebars) ────── */
+  .glass-inner-panel {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.025) 0%, rgba(0, 0, 0, 0.015) 100%);
+    border-left: 1px solid rgba(0, 0, 0, 0.07);
+  }
+  .dark .glass-inner-panel {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
   /* ── Card Hover Lift ───────────────────────────────────────────────────────── */
-  /* NOTE: NO transform/will-change here — they break position:fixed on the DnD clone */
+  /* transition: transform é seguro em .card-lift pois só ativa quando o valor muda.
+     O DnD usa transform: translate() nos cards deslocados — a transição suaviza esse movimento.
+     NOTE: NÃO aplicar transform value aqui — só a transition — para não criar containing block. */
   .card-lift {
-    transition: box-shadow 0.18s ease;
+    transition: box-shadow 0.18s ease, transform 220ms cubic-bezier(0.2, 0, 0, 1);
   }
   .card-lift:hover {
     box-shadow:
@@ -251,12 +263,24 @@ body {
       0 10px 32px rgba(0, 0, 0, 0.55);
   }
 
-  /* ── Drag overlay — NO transform, only shadow/opacity ─────────────────────── */
+  /* ── Drag overlay — sem transition (evita lag no arrasto) ─────────────────── */
   .card-dragging {
+    transition: none !important;
     box-shadow:
       0 20px 60px rgba(0, 0, 0, 0.25),
       0 1px 1px rgba(255, 255, 255, 0.5) inset !important;
     opacity: 0.92;
+  }
+
+  /* ── Animações de prioridade ──────────────────────────────────────────────── */
+  .card-promoted {
+    animation: cardPromoted 0.65s cubic-bezier(0.2, 0, 0, 1) forwards;
+  }
+  .card-demoted {
+    animation: cardDemoted 0.55s ease forwards;
+  }
+  .star-bounce {
+    animation: starBounce 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   }
 }
 
@@ -274,6 +298,26 @@ body {
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
   100% { background-position:  200% 0; }
+}
+
+@keyframes cardPromoted {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0.75), 0 2px 10px rgba(0,0,0,0.07); }
+  45%  { box-shadow: 0 0 0 14px rgba(255, 204, 0, 0), 0 6px 24px rgba(255,204,0,0.18); }
+  100% { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+}
+
+@keyframes cardDemoted {
+  0%   { box-shadow: 0 0 0 0 rgba(142, 142, 147, 0.55), 0 2px 10px rgba(0,0,0,0.07); }
+  45%  { box-shadow: 0 0 0 10px rgba(142, 142, 147, 0), 0 2px 10px rgba(0,0,0,0.07); }
+  100% { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+}
+
+@keyframes starBounce {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.55) rotate(-12deg); }
+  55%  { transform: scale(0.88) rotate(6deg); }
+  75%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
 }
 
 /* ── Scrollbar — thin style for internal scrollable areas (ticket lists, modals) */

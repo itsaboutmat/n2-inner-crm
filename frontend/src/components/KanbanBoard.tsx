@@ -7,6 +7,7 @@ import { TicketDetailModal } from './TicketDetailModal'
 interface Props {
   tickets: Ticket[]
   onRefresh: () => void
+  onOptimisticUpdate: (updater: (prev: Ticket[]) => Ticket[]) => void
   warningHours: number
   criticalHours: number
 }
@@ -61,7 +62,7 @@ export interface KanbanBoardHandle {
 }
 
 export const KanbanBoard = forwardRef<KanbanBoardHandle, Props>(
-function KanbanBoard({ tickets, onRefresh, warningHours, criticalHours }: Props, ref) {
+function KanbanBoard({ tickets, onRefresh, onOptimisticUpdate, warningHours, criticalHours }: Props, ref) {
   const [columns, setColumns] = useState<Column[]>([])
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null)
   const [addingColumn, setAddingColumn] = useState(false)
@@ -131,10 +132,9 @@ function KanbanBoard({ tickets, onRefresh, warningHours, criticalHours }: Props,
       const items = reordered.map((col, idx) => ({ id: col.id, column_position: idx }))
       try {
         await columnsApi.batchPosition(items)
-        loadColumns()
       } catch (err) {
         console.error('Erro ao salvar ordem das colunas:', err)
-        loadColumns()
+        loadColumns() // revert on error
       }
       return
     }
@@ -153,29 +153,38 @@ function KanbanBoard({ tickets, onRefresh, warningHours, criticalHours }: Props,
     const positions = computePositions(tickets, ticketId, toStatus, toIdx, movedTicket.is_starred)
 
     if (fromStatus === toStatus) {
-      // Within-column reorder: just update positions, no status change, no log
-      ticketsApi.batchPosition(positions).then(onRefresh)
+      // Within-column reorder: optimistic update then persist
+      onOptimisticUpdate(prev => prev.map(t => {
+        const p = positions.find(p => p.id === t.id)
+        return p ? { ...t, column_position: p.column_position } : t
+      }))
+      ticketsApi.batchPosition(positions).catch(onRefresh) // revert on error
       return
     }
 
     // Cross-column move ──────────────────────────────────────────────────────
     const movedAtPos = positions.find(p => p.id === ticketId)?.column_position ?? toIdx
 
-    // Optimistically update UI
-    onRefresh()
+    // Optimistic update: apply new status and positions locally — no server fetch
+    onOptimisticUpdate(prev => prev.map(t => {
+      if (t.id === ticketId) return { ...t, status: toStatus, column_position: movedAtPos }
+      const p = positions.find(p => p.id === t.id)
+      return p ? { ...t, column_position: p.column_position } : t
+    }))
 
-    // Quick-move on backend (status change + column reactions)
+    // Persist to backend
     try {
       await ticketsApi.quickMove(ticketId, {
         to_status: toStatus,
         from_status: fromStatus,
         column_position: movedAtPos,
       })
-      // Update positions of other cards in dest column
       const otherPositions = positions.filter(p => p.id !== ticketId)
       if (otherPositions.length) await ticketsApi.batchPosition(otherPositions)
-      onRefresh()
-    } catch { return }
+    } catch {
+      onRefresh() // revert on error
+      return
+    }
 
     // ── 1-minute timer logic ────────────────────────────────────────────────
     const movedAt = new Date()
